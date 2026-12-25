@@ -1,0 +1,14 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script><script type="module">
+import {T,studioEnv,V,PI,mesh} from './lib.js';import * as L from './labels.js';import * as C from './chars.js';await L.loadFonts();
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,1500);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NeutralToneMapping;document.body.append(r.domElement);
+const s=new T.Scene();s.environment=studioEnv(r);s.environmentIntensity=.75;s.background=new T.Color('#b9a6ee');const l=new T.DirectionalLight('#fff4e6',2.2);l.position.set(-4,9,8);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-6,right:6,top:6,bottom:-6});l.shadow.radius=5;l.shadow.bias=-.0004;l.shadow.normalBias=.02;s.add(l);
+const f=mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:'#a58ee6',roughness:.5}),0,s,{r:[-PI/2,0,0]});
+const q=new URLSearchParams(location.search).get('m')||'a';const cam=new T.PerspectiveCamera(28,1,.1,100);
+if(q=='a'){const a=new C.Shampoo(),b=new C.Rice(),c=new C.Mascot();s.add(a.root,b.root,c.root);
+a.pose({pos:[-1.9,0,0],ry:.15,bend:.12,hl:[-.75,1.5,.45],handL:'thumb',hr:[1.05,1.75,.2],handR:'open',mouth:{o:.75,w:.2,s:.9},eye:{open:1.05},brow:{up:.5}},1);
+b.pose({pos:[0,0,.2],bend:-.12,hr:[.95,1.9,.3],handR:'peace',hl:[-.55,1.0,.55],handL:'fist',mouth:{o:.4,w:.5,s:1},brow:{up:.7}},1);
+c.pose({pos:[2,0,0],ry:-.1,tilt:.1,hl:[-1.1,1.9,.2],hr:[1.2,1.9,.3],handL:'open',handR:'point',mouth:{o:1,w:.3,s:1},brow:{up:1}},1);cam.position.set(0,1.9,11);cam.lookAt(0,1.45,0)}
+if(q=='p'){const a=C.realShampoo(),b=C.realRice();a.position.x=-.7;b.position.x=.7;s.add(a,b);cam.position.set(0,2,8.6);cam.lookAt(0,1.9,0)}
+if(q=='g'){const g=new C.Girl();g.root.position.y=4;s.add(g.root);const o=new C.Girl();o.root.position.set(3.4,4,0);s.add(o.root);g.pose({s:-.5,bup:.4,bang:-.8,gx:.2,gy:-.2,pitch:.1,open:.85,hand:[.98,-.75,.72],hrot:[.0,-.9,.35]},1);o.pose({s:1,o:.7,w:.3,bup:.8,sq:.3,yaw:-.3},1);cam.position.set(1.7,3.8,13);cam.lookAt(1.7,3.3,0)}
+r.render(s,cam);window.ready=1;
+</script>

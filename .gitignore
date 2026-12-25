@@ -1,0 +1,13 @@
+# installed packages and downloads
+venv/
+node_modules/
+dl/
+web/fonts/
+# generated output
+work/
+web/st
+__pycache__/
+*.tmp
+# secrets
+.env
+.env.*
