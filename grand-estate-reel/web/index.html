@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Anton;src:url(fonts/Anton.ttf)}
+@font-face{font-family:IT;src:url(fonts/InterTight.ttf);font-weight:100 900}
+@font-face{font-family:Cas;src:url(fonts/Caslon.ttf);font-weight:100 900}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#fx,#world,.lay,.lay>*{position:absolute;left:0;top:0}#fx,#world,.lay{width:1080px;height:1920px}#world{transform-origin:0 0}
+img{width:1080px;height:1920px;display:block}
+.t{white-space:pre;transform-origin:50% 50%;will-change:transform}
+.ch{display:inline-block;position:absolute;white-space:pre;transform-origin:50% 86%}
+.gold{font-family:Anton;background:linear-gradient(178deg,#fff09a 8%,#ffd23c 34%,#ffae0d 62%,#e87d00 92%);-webkit-background-clip:text;color:transparent}
+.gwrap{filter:drop-shadow(3px 3px 0 #fff6dc) drop-shadow(4px 5px 0 #7a4300) drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.w{font-family:IT;font-weight:700;letter-spacing:-.055em;color:#fff}.s{font-family:IT;font-weight:500;letter-spacing:-.04em;color:#fff}
+.ww{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) drop-shadow(0 5px 16px rgba(0,0,0,.75))}
+.card{width:312px;height:350px;border-radius:38px;background:linear-gradient(150deg,#ffc64a,#f79a12 60%,#e98300);box-shadow:inset 0 0 0 3px rgba(255,235,180,.55),0 18px 40px rgba(0,0,0,.45);color:#fff;font:700 40px/1.02 IT;letter-spacing:-.04em;text-align:center;padding-top:42px}
+.card svg{display:block;margin:0 auto 22px}
+</style><body><div id=fx><div id=world><div class=lay id=base></div><div class=lay id=back></div><div class=lay id=fg></div><div class=lay id=front></div></div></div>
+<div class=lay id=end></div><div class=lay id=flash style="background:#fff;opacity:0"></div>
+<svg width=0 height=0 style="position:absolute"><filter id=mb x=-50% y=-50% width=200% height=200%><feGaussianBlur id=mbb stdDeviation="0 0"/></filter></svg>
+<script src=engine.js></script><script src=scenes.js></script></body>
