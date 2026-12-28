@@ -4,6 +4,8 @@ Code for a 34.8-second vertical (1080 × 1920, 30 fps) event reel cut from phone
 
 Run `./build.sh MEDIA_DIR SONG.wav FONT_DIR RVM_MODEL.onnx`.
 
+For a 2160 × 3840 version, then run `./render4k.sh MEDIA_DIR FONT_DIR RVM_MODEL.onnx`. It renders again at twice the size instead of enlarging the first MP4.
+
 | File | What it does |
 | --- | --- |
 | `edl.py` | Edit list: which part of which clip, zooms, transitions |

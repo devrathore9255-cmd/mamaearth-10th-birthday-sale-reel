@@ -1,7 +1,7 @@
 """Decode, colour-match and scale the used parts of each clip (work/seg/<id>/%04d.jpg); person mattes for cutout transitions."""
 import sys,os,subprocess,numpy as np,cv2,shutil
 from edl import *
-MEDIA,MODEL=sys.argv[1],sys.argv[2]; only=sys.argv[3:]; EXTRA=14; cv2.setNumThreads(1)
+MEDIA,MODEL=sys.argv[1],sys.argv[2]; only=sys.argv[3:]; EXTRA=14; cv2.setNumThreads(1); SC=int(os.environ.get('SCALE','1')); W,H=W*SC,H*SC
 def grade(f,hlg,gm):
     x=(f.astype('f4')/255)**gm
     if hlg: x=x+.055*np.sin(2*np.pi*(x-.5))            # contrast for the flat HLG clips
@@ -10,7 +10,7 @@ def grade(f,hlg,gm):
     return np.clip((l[...,None]+(x-l[...,None])*sat)*255,0,255)
 for s in SEG:
     if only and s['id'] not in only: continue
-    d=f"work/seg/{s['id']}"; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
+    d=f"work/seg{SC}/{s['id']}"; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
     p=f"{MEDIA}/{s['clip']}.mp4"
     tf=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=color_transfer','-of','csv=p=0',p],capture_output=True,text=True).stdout
     hlg='b67' in tf; n=s['n']+EXTRA
@@ -22,7 +22,7 @@ for s in SEG:
             f=np.frombuffer(b,'u1').reshape(H,W,3); got+=1
             if gm is None: m=f.mean()/255; gm=float(np.clip(np.log(.51 if not hlg else .60)/np.log(m),.78,1.25))*s.get('lift',1)
             o=grade(f,hlg,gm)
-            bl=cv2.GaussianBlur(o,(0,0),1.6); last=np.clip(o+(o-bl)*(.55 if not hlg else .3),0,255).astype('u1')
+            bl=cv2.GaussianBlur(o,(0,0),(1.6 if not hlg else 1.0)*SC if SC>1 else 1.6); last=np.clip(o+(o-bl)*(.55 if not hlg else .3),0,255).astype('u1')
         cv2.imwrite(f'{d}/{i:04d}.jpg',last,[1,95])
         if s['tr']=='cutout' and i<16:
             if sess is None:
