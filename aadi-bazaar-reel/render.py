@@ -87,7 +87,7 @@ def mat(s,i,ez=1,rot=0):
     if ez!=1 or rot:
         R=np.vstack([cv2.getRotationMatrix2D((W/2,H/2),rot,ez),[0,0,1]]); M=(R@np.vstack([M,[0,0,1]]))[:2]
     return M
-def foot(s,i,ez=1,rot=0): return cv2.warpAffine(raw(s['id'],i),mat(s,i,ez,rot),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+def foot(s,i,ez=1,rot=0): return cv2.warpAffine(raw(s['id'],i),mat(s,i,ez,rot),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
 def whip(s,i,amt,sgn):
     im=cv2.resize(foot(s,i),(W//2,H//2)).astype('f4'); acc=0; n=11
     for j in range(n):
@@ -106,21 +106,6 @@ def base(n):
     if tr=='box' and i<13:
         A=foot(P,P['n']+i).astype('f4'); st=[.2,.2,.24,.40,.42,.60,.62,.80,.82,.93,.95,.99,1][i]; b=foot(s,i)
         w,h=int(W*st),int(H*st); x,y=(W-w)//2,int((H-h)*.52); A[y:y+h,x:x+w]=cv2.resize(b,(w,h),interpolation=cv2.INTER_AREA); return A
-    if tr=='cutout' and i<14:
-        b=foot(s,i).astype('f4'); m=cv2.imread(f"work/seg{SC}/{s['id']}/m{i:04d}.png",0).astype('f4')/255; m=cv2.warpAffine(m,mat(s,i),(W,H))
-        A=foot(P,P['n']+i).astype('f4'); wx=(clamp((i-2)/9)**1.2)*(W+260*SC)-60*SC
-        ax=np.arange(W,dtype='f4'); wipe=np.clip((wx-ax)/(6*SC),0,1)[None,:,None] if i>=2 else np.zeros((1,W,1),'f4')
-        bg=A*(1-wipe)+b*wipe
-        if 2<=i<12:
-            bar=(np.clip(1-abs(ax-wx-18*SC)/(46*SC),0,1)**.55)[None,:,None]; vf=np.clip(1.25-np.arange(H)/H*.55,0,1)[:,None,None]; bg=bg+(255-bg)*bar*vf*.96
-        ez=1+.10*(1-eo((i+1)/5)); fade=1-clamp((i-10)/4); ent=clamp((i+1)/3)
-        if ez>1.002:
-            cx,cy=W*.5,H*.62; Z=np.array([[ez,0,cx*(1-ez)],[0,ez,cy*(1-ez)]],'f4'); b2=cv2.warpAffine(b,Z,(W,H)); m=cv2.warpAffine(m,Z,(W,H))
-        else: b2=b
-        if i<3: q=[9,5,2][i]*SC; m=cv2.GaussianBlur(m,(0,0),q); b2=cv2.GaussianBlur(b2,(0,0),q)
-        sm=cv2.resize(m,(W//2//SC,H//2//SC)); ol=cv2.GaussianBlur(cv2.dilate(sm,cv2.getStructuringElement(2,(19,19))),(0,0),1.3); gl=cv2.GaussianBlur(ol,(0,0),12)
-        ol,gl=[cv2.resize(v,(W,H))[...,None]*fade*ent for v in(ol,gl)]
-        bg=bg+(255-bg)*np.maximum(np.clip(ol,0,1),gl*.45); m=(m*ent)[...,None]; return bg*(1-m)+b2*m
     return foot(s,i).astype('f4')
 # ---------- timed overlays ----------
 def cue(fn,rows,end): return dict(y=730 if fn in (C,A_) else 338,rows=[[(w,fn(t)) for w,t in r] for r in rows],t0=fn(rows[0][0][1]),t1=fn(end))
@@ -198,7 +183,7 @@ if __name__=='__main__':
     a,b=int(sys.argv[2]),min(int(sys.argv[3]),N); st=int(sys.argv[4]) if len(sys.argv)>4 else 1
     if len(sys.argv)>5:   # encode a contiguous range straight to a video chunk
         import subprocess
-        p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-threads','2','-preset','fast','-crf','19','-maxrate','36M','-bufsize','72M','-profile:v','high','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',sys.argv[5]],stdin=subprocess.PIPE)
+        p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-threads','2','-preset','fast','-crf','16','-maxrate','80M','-bufsize','160M','-profile:v','high','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',sys.argv[5]],stdin=subprocess.PIPE)
         for n in range(a,b): p.stdin.write(frame(n).tobytes())
         p.stdin.close(); sys.exit(p.wait())
     for n in range(a,b,st): cv2.imwrite(f'work/f/{n:05d}.jpg',frame(n),[1,96])

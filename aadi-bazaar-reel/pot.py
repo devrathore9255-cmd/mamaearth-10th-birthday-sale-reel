@@ -6,4 +6,4 @@ P=[(468,135),(480,121),(540,117),(600,124),(613,140),(611,182),(584,192),(585,22
 a=cv2.fillPoly(m,[np.array([((x*1.5-560)*SC,(y*1.5-130)*SC) for x,y in P]).astype('i4')],1)
 a=cv2.copyMakeBorder(a,*[30*SC]*4,0); im=cv2.copyMakeBorder(im,*[30*SC]*4,cv2.BORDER_REPLICATE)
 o=cv2.GaussianBlur(cv2.dilate(a,cv2.getStructuringElement(2,(25*SC,25*SC))).astype('f4'),(0,0),1.2*SC); f=cv2.GaussianBlur(a.astype('f4'),(0,0),1.2*SC)[...,None]
-c=im*1.08*f+255*(1-f); r=np.dstack([np.clip(c,0,255),o*255]).astype('u1'); cv2.imwrite(f'work/pot{SC}.png',cv2.resize(r,None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA))
+c=im*f+255*(1-f); r=np.dstack([np.clip(c,0,255),o*255]).astype('u1'); cv2.imwrite(f'work/pot{SC}.png',cv2.resize(r,None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA))

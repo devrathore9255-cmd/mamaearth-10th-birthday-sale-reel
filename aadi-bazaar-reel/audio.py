@@ -43,7 +43,6 @@ def shine(): n=int(.6*SR); u=np.arange(n)/SR; return sum(np.sin(2*np.pi*f*u+i)*n
 for s in SEG[1:]:
     t=s['t0']/FPS
     if s['tr'] in('whip','zoom') and not s.get('beat'): add(whoosh(),t-.17,.15 if s['t0']<=by['intro']['t0'] else .10,rs.uniform(-.4,.4))
-    if s['tr']=='cutout': add(whoosh(.5,250,6500),t-.05,.15); add(shine(),t+.12,.055)
     if s['tr']=='box': [add(pop(300+90*i),t+.03+i*.07,.13) for i in range(5)]
 add(thud(),.2,.25)
 src=open('render.py').read().split("def curve")[0]; src=src[src.index("end=lambda"):]; ns=dict(by=by,FPS=FPS,vo=globals()['by'] and (lambda q:by['v1']['t0']/FPS+q),I=lambda q:g('intro',q),D=lambda q:g('date',q),A_=lambda q:g('cta',q)); exec(src,ns)
