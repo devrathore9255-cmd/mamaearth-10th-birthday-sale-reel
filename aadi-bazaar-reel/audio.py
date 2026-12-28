@@ -47,7 +47,7 @@ for s in SEG[1:]:
     if s['tr']=='box': [add(pop(300+90*i),t+.03+i*.07,.13) for i in range(5)]
 add(thud(),.2,.25)
 src=open('render.py').read().split("def curve")[0]; src=src[src.index("end=lambda"):]; ns=dict(by=by,FPS=FPS,vo=globals()['by'] and (lambda q:by['v1']['t0']/FPS+q),I=lambda q:g('intro',q),D=lambda q:g('date',q),A_=lambda q:g('cta',q)); exec(src,ns)
-for t in [l[1] for l in ns['LAB']+ns['BUR']]+[g('cta',w) for w in(3.0,3.32,4.38,5.22)]: add(pop(460),t,.17)
+for t in [l[1] for l in ns['LAB']+ns['BUR']]: add(pop(460),t,.17)
 
 p0=POT0; add(whoosh(.3),p0/FPS,.08); [add(pop(260),(p0+q)/FPS,.14/(1+j)) for j,q in enumerate((12,20))]
 m=mu+vo[:,None]+fx; sf.write('work/mix.wav',np.tanh(m*.9)/.9*.8,SR,subtype='FLOAT'); sf.write('work/voice.wav',vo,SR); print('ok',T/SR)

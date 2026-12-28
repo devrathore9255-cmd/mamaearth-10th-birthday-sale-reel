@@ -145,7 +145,6 @@ CUES=[
 ]
 end=lambda id:(by[id]['t0']+by[id]['n'])/FPS
 CAPTIONS=False   # word-by-word captions, off at the client's request
-LOC0=A_(3.0)
 LAB=[ # text, start, end, x, y, curve start/ctrl/end
  ('Andhra|Pradesh',end('v1')+.08,end('st1')-.05,540,1290,None),('Madhya|Pradesh',end('st1')+.08,end('st2')-.05,360,1290,None),('Assam',end('st2')+.08,end('st3')-.05,540,1300,None),
  ('Handicrafts',vo(4.70),end('craft'),400,600,((560,660),(590,860),(425,985))),
@@ -164,14 +163,6 @@ def curve(img,c,k,al):
 @lru_cache(None)
 def foot_text():
     return text('26 Dec 2026 – 4 Jan 2027 • 10 AM – 10 PM','wideit',37,[(4,(20,10,0)),(0,(255,205,20))],shadow=(2,4,4,150)),text('E. Raghvendra Rao Hall, Near Company Garden, Bilaspur','info',33,[(3.5,(0,0,0)),(0,WHITE)],shadow=(1,3,4,150))
-@lru_cache(None)
-def pin():
-    im=Image.new('RGBA',(360,440)); d=ImageDraw.Draw(im)
-    for g,c in ((16,WHITE),(0,RED)):
-        d.ellipse((80-g,60-g,280+g,260+g),fill=c); d.polygon([(92-g,205+g/2),(268+g,205+g/2),(180,380+g*1.6)],fill=c)
-    d.ellipse((140,120,220,200),fill=WHITE); return spr(im if SC==2 else im.resize((180,220),Image.LANCZOS))
-@lru_cache(None)
-def locs(): return [text(x,'wideit',50,[(6.5,WHITE),(0,RED)],shadow=(3,6,5,130)) for x in('Raghvendra Bhawan','Company Garden ke paas','Bilaspur')]
 @lru_cache(None)
 def pot():
     im=cv2.imread(f'work/pot{SC}.png',-1).astype('f4'); al=im[...,3:]/255; return np.dstack([im[...,:3]*al,al])
@@ -193,11 +184,6 @@ def frame(n):
             f=(t-a)*FPS; e=clamp((b-t)*FPS/2+.3)
             if c: curve(img,c,eo(f/8),e); place(img,reveal(label(tx),clamp((f+2)/11)),x,y,1,0,e)
             else: place(img,label(tx,84),x,y,back((f+1)/6,2.4),-3,e)
-    if t>=LOC0:   # location card, one line per spoken phrase
-        f=(t-LOC0)*FPS; place(img,pin(),232,1392-18*abs(math.sin(min(f,14)/14*math.pi)),.5*back((f+1)/6,2.4))
-        for s,w,y in zip(locs(),(3.32,4.38,5.22),(1400,1448,1496)):
-            u=(t-A_(w))*FPS
-            if u>-1: place(img,s,565,y,min(1,600/(s.shape[1]/SC-120))*back((u+2)/6,2),-2)
     for c in CUES if CAPTIONS else ():
         if c['t0']-.03<=t<c['t1']+.02:
             nl=len(c['rows']); 
