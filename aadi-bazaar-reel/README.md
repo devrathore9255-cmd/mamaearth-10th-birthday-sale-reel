@@ -15,6 +15,7 @@ The footage keeps its original colours: no grading, sharpening or AI processing.
 | `encode.sh` | Renders in chunks, joins them, adds sound, makes both files |
 | `audio.py` | Voice clean-up, song with ducking, sound effects |
 | `pot.py` | Bamboo pot sticker |
+| `vnkit.py`, `capcut.py`, `kit_guide.py` | Editable kit: numbered clips, text PNGs, audio stems, CapCut project (needs pycapcut 0.0.4), guide |
 | `sheet.py` | Contact sheet of rendered frames, for checking |
 
 Needs ffmpeg and Python with numpy, scipy, soundfile, opencv-python-headless and pillow.
