@@ -7,4 +7,4 @@ if [ -z "${4:-}" ]; then
 fi
 N=$(python3 -c "from edl import N;print(N)"); C=8; : > work/ch/list.txt
 for i in $(seq 0 $((C-1))); do echo "file $i.mp4" >> work/ch/list.txt; echo "$((N*i/C)) $((N*(i+1)/C)) 1 work/ch/$i.mp4"; done | xargs -P4 -L1 python3 render.py "$2"
-ffmpeg -y -v error -f concat -i work/ch/list.txt -i work/mix_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest -movflags +faststart Aadi_Bazaar_Bilaspur_Reel_4K.mp4
+ffmpeg -y -v error -f concat -i work/ch/list.txt -i work/mix_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest -movflags +faststart Aadi_Bazaar_Bilaspur_Reel_v4_4K.mp4

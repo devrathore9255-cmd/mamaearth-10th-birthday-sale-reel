@@ -14,16 +14,20 @@ def lev(x):
 def fade(x,i=.012,o=.05):
     n,m=int(i*SR),int(o*SR); x[:n]*=np.linspace(0,1,n); x[-m:]*=np.linspace(1,0,m); return x
 for c,s0,d,t0 in AUD: x=fade(load(f"{M}/{c}.mp4",s0,d,AF)); put(x,t0,lev(x))
-# song: bar line on the first cut
-off=6.512-by['h1']['t0']/FPS
-s=subprocess.run(['ffmpeg','-v','error','-ss',str(off),'-t',str(T/SR),'-i',SONG,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
-mu=np.frombuffer(s,'f4').reshape(-1,2).copy(); mu=np.pad(mu,((0,max(0,T-len(mu))),(0,0)))[:T]
-env=np.zeros(T,'f4')
-for c,s0,d,t0 in AUD: env[int(t0*SR):int((t0+d)*SR)]=1
-k=int(.16*SR); env=np.convolve(np.pad(env,k,mode='edge'),np.hanning(k)/np.hanning(k).sum(),'same')[k:-k]
-band=sosfiltfilt(butter(2,[900,4500],'band',fs=SR,output='sos'),mu,axis=0)     # leave room for speech
-mu=(mu-band*env[:,None]*.45)*(10**(-3.0/20)*(1-env)+10**(-14.5/20)*env)[:,None]
-f=int(.7*SR); mu[-f:]*=np.linspace(1,0,f)[:,None]**1.3; mu[:300]*=np.linspace(0,1,300)[:,None]
+# song: full volume between the speech blocks, quiet instrumental bed under them
+def song(p,d):
+    b=subprocess.run(['ffmpeg','-v','error','-ss',str(p),'-t',str(d),'-i',SONG,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; return np.frombuffer(b,'f4').reshape(-1,2).copy()
+mu=np.zeros((T+SR,2)); X=.09                       # X: crossfade around each switch
+def lay(p,k0,k1,g,bed):
+    a,b=k0*BEAT,min(k1*BEAT,T/SR); pre=X if k0 else 0; x=song(p-pre,b-a+pre+X); n,m=int(2*pre*SR),int(2*X*SR)
+    if bed: x-=sosfiltfilt(butter(2,[900,4500],'band',fs=SR,output='sos'),x,axis=0)*.45
+    if n: x[:n]*=np.sin(np.linspace(0,np.pi/2,n))[:,None]
+    if len(x)>m: x[-m:]*=np.cos(np.linspace(0,np.pi/2,m))[:,None]
+    i=int((a-pre)*SR); x=x[:len(mu)-i]; mu[i:i+len(x)]+=x*g
+k=0
+for k0,k1,p in SONG_IN:
+    lay(BED,k,k0,10**(-20/20),True); lay(p,k0,k1,10**(-5/20),False); k=k1
+mu=mu[:T]; f=int(.8*SR); mu[-f:]*=np.linspace(1,0,f)[:,None]**1.2
 fx=np.zeros((T,2),'f4')
 def add(x,t,g,pan=0):
     i=int(max(0,t)*SR); n=min(len(x),T-i)
@@ -36,13 +40,12 @@ def whoosh(d=.34,lo=350,hi=5200):
 def pop(f0=420,d=.13): n=int(d*SR); u=np.arange(n)/SR; return np.sin(2*np.pi*(f0*u+f0*5*u*u))*np.exp(-u*34)*np.minimum(1,u*900)
 def thud(): n=int(.45*SR); u=np.arange(n)/SR; return np.sin(2*np.pi*(52*u+7*(1-np.exp(-u*26))))*np.exp(-u*9)+.25*rs.randn(n)*np.exp(-u*60)
 def shine(): n=int(.6*SR); u=np.arange(n)/SR; return sum(np.sin(2*np.pi*f*u+i)*np.exp(-u*(6+i)) for i,f in enumerate((2093,2637,3136,4186)))/4*np.minimum(1,u*60)
-add(thud(),.12,.55)
 for s in SEG[1:]:
     t=s['t0']/FPS
-    if s['tr'] in('whip','zoom'): add(whoosh(),t-.17,.15 if s['t0']<by['intro']['t0'] else .10,rs.uniform(-.4,.4))
+    if s['tr'] in('whip','zoom') and not s.get('beat'): add(whoosh(),t-.17,.15 if s['t0']<=by['intro']['t0'] else .10,rs.uniform(-.4,.4))
     if s['tr']=='cutout': add(whoosh(.5,250,6500),t-.05,.15); add(shine(),t+.12,.055)
     if s['tr']=='box': [add(pop(300+90*i),t+.03+i*.07,.13) for i in range(5)]
-add(thud(),by['h1']['t0']/FPS+.25,.22)
+add(thud(),.2,.25)
 src=open('render.py').read().split("def curve")[0]; src=src[src.index("end=lambda"):]; ns=dict(by=by,FPS=FPS,vo=globals()['by'] and (lambda q:by['v1']['t0']/FPS+q),I=lambda q:g('intro',q),D=lambda q:g('date',q),A_=lambda q:g('cta',q)); exec(src,ns)
 for t in [l[1] for l in ns['LAB']+ns['BUR']]+[g('cta',w) for w in(3.0,3.32,4.38,5.22)]: add(pop(460),t,.17)
 

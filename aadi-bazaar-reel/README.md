@@ -1,6 +1,6 @@
 # Aadi Bazaar Bilaspur reel
 
-Code for a 34.8-second vertical (1080 × 1920, 30 fps) event reel cut from phone footage. The clips, the song and the finished MP4 are not stored here.
+Code for a 49-second vertical (1080 × 1920, 30 fps) event reel cut from phone footage. The clips, the song and the finished MP4 are not stored here.
 
 Run `./build.sh MEDIA_DIR SONG.wav FONT_DIR RVM_MODEL.onnx`.
 

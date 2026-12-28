@@ -50,16 +50,6 @@ def burst(size,seed=3,n=11):
 def btext(t,size=104): return text(t.split('|'),'pop',size,[(11,WHITE),(0,(240,30,44))],lh=1.0,shadow=(3,7,5,120))
 @lru_cache(None)
 def word(w): return text(w,'cap',54,[(4.5,(0,0,0)),(0,YEL)],shadow=(2,4,4,150),pad=14)
-@lru_cache(None)
-def hook():
-    s=text('Bilaspur!','brush',235,[(30,WHITE),(20,RED),(0,WHITE)],skew=.14,rot=4,shadow=(0,8,14,110)); return s
-@lru_cache(None)
-def scratch():
-    rs=np.random.RandomState(5); im=Image.new('RGBA',(1080*SC,760*SC)); d=ImageDraw.Draw(im)
-    for _ in range(620):
-        x,y=rs.normal(540,230),rs.normal(380,130); a=rs.choice([math.pi/2+rs.normal(0,.12),rs.normal(0,.15)]); L=rs.uniform(30,190); c=rs.choice([255,255,235,70])
-        d.line([(x*SC,y*SC),((x+L*math.cos(a))*SC,(y+L*math.sin(a))*SC)],fill=(c,c,c,int(rs.uniform(60,190))),width=rs.randint(1,4)*SC)
-    return spr(im)
 # ---------- cloth banner ----------
 BH=246
 @lru_cache(None)
@@ -90,6 +80,7 @@ def zoom_of(s,i):
     k=clamp(i/s['n'],0,1.15); z=s['z'][0]+(s['z'][1]-s['z'][0])*k
     if 'punch' in s and i>=s['punch'][0]:
         p=i-s['punch'][0]; z0=s['z'][0]+(s['z'][1]-s['z'][0])*s['punch'][0]/s['n']; z=z0+(s['punch'][1]-z0)*eo((p+1)/5)+.0003*p
+    if s.get('beat'): f=((s['t0']+i)/FPS/BEAT%1)*BEAT*FPS; z*=1+.045*math.exp(-f/3.5)   # pulse on the beat
     return z
 def mat(s,i,ez=1,rot=0):
     z=zoom_of(s,i); fx,fy=s['f'][0]*W,s['f'][1]*H; M=np.array([[z,0,fx*(1-z)],[0,z,fy*(1-z)]],'f4')
@@ -111,6 +102,7 @@ def base(n):
     if tr=='zoom' and i<6:
         u=(i+1)/7; a=foot(P,P['n']+i,1+.5*u*u).astype('f4'); b=foot(s,i,1+.35*(1-eo(u))).astype('f4'); w=u*u*(3-2*u)
         return np.minimum(a*(1-w)+b*w+70*math.sin(math.pi*u),255)
+    if tr=='snap' and i<3: return foot(s,i,1+[.16,.08,.03][i]).astype('f4')
     if tr=='box' and i<13:
         A=foot(P,P['n']+i).astype('f4'); st=[.2,.2,.24,.40,.42,.60,.62,.80,.82,.93,.95,.99,1][i]; b=foot(s,i)
         w,h=int(W*st),int(H*st); x,y=(W-w)//2,int((H-h)*.52); A[y:y+h,x:x+w]=cv2.resize(b,(w,h),interpolation=cv2.INTER_AREA); return A
@@ -179,15 +171,12 @@ def pin():
         d.ellipse((80-g,60-g,280+g,260+g),fill=c); d.polygon([(92-g,205+g/2),(268+g,205+g/2),(180,380+g*1.6)],fill=c)
     d.ellipse((140,120,220,200),fill=WHITE); return spr(im if SC==2 else im.resize((180,220),Image.LANCZOS))
 @lru_cache(None)
-def locs(): return [text(x,'wideit',74,[(9,WHITE),(0,RED)],shadow=(3,6,5,130)) for x in('Raghvendra Bhawan','Company Garden ke paas','Bilaspur')]
+def locs(): return [text(x,'wideit',50,[(6.5,WHITE),(0,RED)],shadow=(3,6,5,130)) for x in('Raghvendra Bhawan','Company Garden ke paas','Bilaspur')]
 @lru_cache(None)
 def pot():
     im=cv2.imread(f'work/pot{SC}.png',-1).astype('f4'); al=im[...,3:]/255; return np.dstack([im[...,:3]*al,al])
 def frame(n):
-    t=n/FPS; img=np.clip(base(n),0,255).astype('f4'); B=by['h1']['t0']/FPS
-    if n<by['h1']['t0']:
-        k=clamp(n/6); sc=(5.2*(1-k)**2.4+.90) if n<6 else .90-.05*clamp((n-6)/30); al=1 if n<by['h1']['t0']-2 else .5
-        place(img,scratch(),540,420,1+.8*(1-k),(n//3)%2*180,.75*al*clamp((n+2)/5)); place(img,hook(),540,420,sc,0,al)
+    t=n/FPS; img=np.clip(base(n),0,255).astype('f4'); B=-1/FPS
     if os.path.exists(f'work/pot{SC}.png'):
         q=n-POT0; L=30
         if 0<=q<L+9:
@@ -205,10 +194,10 @@ def frame(n):
             if c: curve(img,c,eo(f/8),e); place(img,reveal(label(tx),clamp((f+2)/11)),x,y,1,0,e)
             else: place(img,label(tx,84),x,y,back((f+1)/6,2.4),-3,e)
     if t>=LOC0:   # location card, one line per spoken phrase
-        f=(t-LOC0)*FPS; place(img,pin(),104,1322-26*abs(math.sin(min(f,14)/14*math.pi)),.72*back((f+1)/6,2.4))
-        for s,w,y in zip(locs(),(3.32,4.38,5.22),(1335,1405,1475)):
+        f=(t-LOC0)*FPS; place(img,pin(),232,1392-18*abs(math.sin(min(f,14)/14*math.pi)),.5*back((f+1)/6,2.4))
+        for s,w,y in zip(locs(),(3.32,4.38,5.22),(1400,1448,1496)):
             u=(t-A_(w))*FPS
-            if u>-1: place(img,s,585,y,min(1,850/(s.shape[1]/SC-120))*back((u+2)/6,2),-2)
+            if u>-1: place(img,s,565,y,min(1,600/(s.shape[1]/SC-120))*back((u+2)/6,2),-2)
     for c in CUES if CAPTIONS else ():
         if c['t0']-.03<=t<c['t1']+.02:
             nl=len(c['rows']); 
