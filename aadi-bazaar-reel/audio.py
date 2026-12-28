@@ -13,22 +13,17 @@ def lev(x):
     e=np.sqrt(np.convolve(x**2,np.ones(4800)/4800,'same')); a=e>e.max()*.2; return 10**(-17/20)/np.sqrt((x[a]**2).mean())
 def fade(x,i=.012,o=.05):
     n,m=int(i*SR),int(o*SR); x[:n]*=np.linspace(0,1,n); x[-m:]*=np.linspace(1,0,m); return x
-for s in SEG:
-    if s.get('aud'):
-        x=fade(load(f"{M}/{s['clip']}.mp4",s['a'],s['n']/FPS,AF)); put(x,s['t0']/FPS,lev(x))
-x=fade(load(f'{M}/c755.mp4',0,VO_LEN,AF)); put(x,by['v1']['t0']/FPS,lev(x))
+for c,s0,d,t0 in AUD: x=fade(load(f"{M}/{c}.mp4",s0,d,AF)); put(x,t0,lev(x))
 # song: bar line on the first cut
 off=6.512-by['h1']['t0']/FPS
 s=subprocess.run(['ffmpeg','-v','error','-ss',str(off),'-t',str(T/SR),'-i',SONG,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
 mu=np.frombuffer(s,'f4').reshape(-1,2).copy(); mu=np.pad(mu,((0,max(0,T-len(mu))),(0,0)))[:T]
 env=np.zeros(T,'f4')
-for s_ in SEG:
-    if s_.get('aud'): a=s_['t0']/FPS; env[int(a*SR):int((a+s_['n']/FPS)*SR)]=1
-a=by['v1']['t0']/FPS; env[int(a*SR):int((a+VO_LEN)*SR)]=1
+for c,s0,d,t0 in AUD: env[int(t0*SR):int((t0+d)*SR)]=1
 k=int(.16*SR); env=np.convolve(np.pad(env,k,mode='edge'),np.hanning(k)/np.hanning(k).sum(),'same')[k:-k]
 band=sosfiltfilt(butter(2,[900,4500],'band',fs=SR,output='sos'),mu,axis=0)     # leave room for speech
 mu=(mu-band*env[:,None]*.45)*(10**(-3.0/20)*(1-env)+10**(-14.5/20)*env)[:,None]
-f=int(.9*SR); mu[-f:]*=np.linspace(1,0,f)[:,None]**1.3; mu[:300]*=np.linspace(0,1,300)[:,None]
+f=int(.7*SR); mu[-f:]*=np.linspace(1,0,f)[:,None]**1.3; mu[:300]*=np.linspace(0,1,300)[:,None]
 fx=np.zeros((T,2),'f4')
 def add(x,t,g,pan=0):
     i=int(max(0,t)*SR); n=min(len(x),T-i)
@@ -47,9 +42,9 @@ for s in SEG[1:]:
     if s['tr'] in('whip','zoom'): add(whoosh(),t-.17,.15 if s['t0']<by['intro']['t0'] else .10,rs.uniform(-.4,.4))
     if s['tr']=='cutout': add(whoosh(.5,250,6500),t-.05,.15); add(shine(),t+.12,.055)
     if s['tr']=='box': [add(pop(300+90*i),t+.03+i*.07,.13) for i in range(5)]
-add(thud(),by['intro']['t0']/FPS+.25,.22)
-import re
+add(thud(),by['h1']['t0']/FPS+.25,.22)
 src=open('render.py').read().split("def curve")[0]; src=src[src.index("end=lambda"):]; ns=dict(by=by,FPS=FPS,vo=globals()['by'] and (lambda q:by['v1']['t0']/FPS+q),I=lambda q:g('intro',q),D=lambda q:g('date',q),A_=lambda q:g('cta',q)); exec(src,ns)
-for l in ns['LAB']+ns['BUR']: add(pop(460),l[1],.17); 
-p0=by['fun2']['t0']+13; add(whoosh(.3),p0/FPS,.08); [add(pop(260),(p0+q)/FPS,.14/(1+j)) for j,q in enumerate((12,20))]
+for t in [l[1] for l in ns['LAB']+ns['BUR']]+[g('cta',w) for w in(3.0,3.32,4.38,5.22)]: add(pop(460),t,.17)
+
+p0=POT0; add(whoosh(.3),p0/FPS,.08); [add(pop(260),(p0+q)/FPS,.14/(1+j)) for j,q in enumerate((12,20))]
 m=mu+vo[:,None]+fx; sf.write('work/mix.wav',np.tanh(m*.9)/.9*.8,SR,subtype='FLOAT'); sf.write('work/voice.wav',vo,SR); print('ok',T/SR)

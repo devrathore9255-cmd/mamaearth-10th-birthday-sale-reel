@@ -5,4 +5,4 @@ python3 -c "from edl import *;print(*[s['id'] for s in SEG],sep='\n')" | xargs -
 ffmpeg -y -v error -ss 1.5 -i "$1/c726.mp4" -frames:v 1 -vf scale=1080:1920 work/p.png; python3 pot.py
 python3 audio.py "$1" "$2"; ffmpeg -y -v error -i work/mix.wav -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" work/mix_n.wav
 P=(); for k in 0 1 2 3; do python3 render.py "$3" $k 99999 4 & P+=($!); done; for p in "${P[@]}"; do wait "$p"; done
-ffmpeg -y -v error -framerate 30 -i work/f/%05d.jpg -i work/mix_n.wav -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset medium -crf 20 -maxrate 12M -bufsize 24M -profile:v high -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -shortest -movflags +faststart Aadi_Bazaar_Bilaspur_Reel.mp4
+ffmpeg -y -v error -framerate 30 -i work/f/%05d.jpg -i work/mix_n.wav -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset medium -crf 20 -maxrate 12M -bufsize 24M -profile:v high -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -shortest -movflags +faststart Aadi_Bazaar_Bilaspur_Reel_v2.mp4

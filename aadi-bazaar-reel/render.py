@@ -64,9 +64,9 @@ BH=246
 @lru_cache(None)
 def banner0():
     im=Image.new('RGBA',(W+80,BH+60),PINK+(255,)); d=ImageDraw.Draw(im)
-    f=F('wide',122); t='AADI BAZAAR'
+    f=F('wide',122); t='AADI BAZAAR 2026'
     while f.getlength(t)>W-70: f=F('wide',f.size-1)
-    d.text((40+W/2,74),t,font=f,fill=(255,231,60),anchor='mm'); d.text((40+W/2,178),'BILASPUR',font=F('wide',98),fill=(255,231,60),anchor='mm')
+    d.text((40+W/2,66),t,font=f,fill=(255,231,60),anchor='mm'); d.text((40+W/2,172),'BILASPUR',font=F('wide',112),fill=(255,231,60),anchor='mm')
     return np.asarray(im)[...,2::-1].astype('f4')
 XX,YY=np.meshgrid(np.arange(W,dtype='f4'),np.arange(BH+40,dtype='f4'))
 def banner(img,t,k):
@@ -137,7 +137,7 @@ CUES=[
  cue(I,[[('Ab',1.62),('aap',1.80),('man',1.94),('ke',2.08)],[('shopping',2.2),('hohi',2.56)]],2.78),
  cue(I,[[('bilkul',2.8),('desi',3.16),('andaaz',3.5),('ma,',3.84)]],3.98),
  cue(I,[[('kaabar',4.0),('ki',4.32),('aap',4.48),('ke',4.66)],[('shahar',4.82),('ma',5.08)]],5.22),
- cue(I,[[('lag',5.24),('chuke',5.44),('he',5.74)],[('Aadi',6.24),('Bazaar!',6.62)]],7.28),
+ cue(I,[[('lag',5.24),('chuke',5.44),('he',5.74)]],7.2),
  cue(D,[[('Au',2.32),('sangwari',2.48),('man,',2.9)],[('e',3.18),('bazaar',3.34),('lagi',3.7)]],4.0),
  cue(vo,[[('Ihan',.15),('aap',.35),('man',.52),('la',.70)],[('ek',.86),('hi',1.0),('jagah',1.12),('ma',1.36)]],1.48),
  cue(vo,[[('dekhe',1.5),('bar',1.74),('mil',1.9),('jahi',2.08)]],2.28),
@@ -148,18 +148,18 @@ CUES=[
  cue(C,[[('balki',2.18),('Bharat',2.58),('ke',2.96)],[('sanskriti',3.14),('au',3.78),('kala',4.0),('la',4.28)]],4.5),
  cue(C,[[('kareeb',4.52),('se',4.82),('jaane',4.96),('ke',5.26)],[('mauka',5.42),('he!',5.76)]],6.0),
  cue(A_,[[('Ta',.72),('apan',.86),('dost',1.1),('au',1.38)],[('family',1.52),('man',1.86),('sang',2.08)]],2.36),
- cue(A_,[[('aaj',2.4),('aawa',2.64)]],2.96),
- cue(A_,[[('E.',2.98),('Raghvendra',3.32),('Bhawan,',3.98)],[('Company',4.38),('Garden,',4.82),('Bilaspur',5.22)]],6.05),
+ cue(A_,[[('aaj',2.4),('aawa',2.64)]],3.2),
 ]
 end=lambda id:(by[id]['t0']+by[id]['n'])/FPS
+LOC0=A_(3.0)
 LAB=[ # text, start, end, x, y, curve start/ctrl/end
  ('Andhra|Pradesh',end('v1')+.08,end('st1')-.05,540,1290,None),('Madhya|Pradesh',end('st1')+.08,end('st2')-.05,360,1290,None),('Assam',end('st2')+.08,end('st3')-.05,540,1300,None),
- ('Handcraft',vo(4.70),end('craft'),400,600,((560,660),(590,860),(425,985))),
+ ('Handicrafts',vo(4.70),end('craft'),400,600,((560,660),(590,860),(425,985))),
  ('Handloom',vo(6.05),end('loom'),390,560,((250,625),(150,860),(330,1080))),
  ('Ethnic|Wear',vo(7.0),end('wear'),290,600,((200,705),(150,1010),(415,1120))),
- ('Organic|Product',vo(8.2),end('organic'),330,600,((470,700),(560,860),(425,985))),
+ ('Organic|Products',vo(8.2),end('organic'),330,600,((470,700),(560,860),(425,985))),
 ]
-BUR=[('Desi|Andaaz!',I(3.16),I(4.05),560,560,104),('26 Dec se|4 Jan tak',D(4.0),end('date'),540,490,98),('Anokhi|Kalakriti!',vo(10.0),end('art2'),560,660,104),('Aaj hi|aawa!',end('cta')+.25,99,560,620,112)]
+BUR=[('Desi|Andaaz!',I(3.16),I(4.05),560,560,104),('26 Dec 2026 se|4 Jan 2027 tak',D(4.0),end('date'),540,490,80),('Aadi Bazaar|2026!',I(6.2),end('intro'),540,545,104),('Anokhi|Kalakriti!',vo(10.0),end('art2'),640,575,92)]
 def curve(img,c,k,al):
     p=[np.array(q,'f4') for q in c]; n=max(2,int(28*k)); pts=[(1-u)**2*p[0]+2*u*(1-u)*p[1]+u*u*p[2] for u in np.linspace(0,1,29)[:n+1]]
     m=np.zeros((H,W),'u1'); q=(np.array(pts)*8).astype('i4')
@@ -169,17 +169,25 @@ def curve(img,c,k,al):
     a=m[y0:y1,x0:x1].astype('f4')/255; s=cv2.GaussianBlur(a,(0,0),5)[...,None]*.4*al; R=img[y0:y1,x0:x1]; R*=1-s; a=a[...,None]*al; R[:]=R*(1-a)+255*a
 @lru_cache(None)
 def foot_text():
-    return text('26 Dec – 4 Jan  |  10 AM – 10 PM'.replace('  |  ',' • '),'wideit',47,[(4,(20,10,0)),(0,(255,205,20))],shadow=(2,4,4,150)),text('E. Raghvendra Rao Hall, Near Company Garden, Bilaspur','info',33,[(3.5,(0,0,0)),(0,WHITE)],shadow=(1,3,4,150))
+    return text('26 Dec 2026 – 4 Jan 2027 • 10 AM – 10 PM','wideit',37,[(4,(20,10,0)),(0,(255,205,20))],shadow=(2,4,4,150)),text('E. Raghvendra Rao Hall, Near Company Garden, Bilaspur','info',33,[(3.5,(0,0,0)),(0,WHITE)],shadow=(1,3,4,150))
+@lru_cache(None)
+def pin():
+    im=Image.new('RGBA',(360,440)); d=ImageDraw.Draw(im)
+    for g,c in ((16,WHITE),(0,RED)):
+        d.ellipse((80-g,60-g,280+g,260+g),fill=c); d.polygon([(92-g,205+g/2),(268+g,205+g/2),(180,380+g*1.6)],fill=c)
+    d.ellipse((140,120,220,200),fill=WHITE); return spr(im.resize((180,220),Image.LANCZOS))
+@lru_cache(None)
+def locs(): return [text(x,'wideit',74,[(9,WHITE),(0,RED)],shadow=(3,6,5,130)) for x in('Raghvendra Bhawan','Company Garden ke paas','Bilaspur')]
 @lru_cache(None)
 def pot():
     im=cv2.imread('work/pot.png',-1).astype('f4'); al=im[...,3:]/255; return np.dstack([im[...,:3]*al,al])
 def frame(n):
-    t=n/FPS; img=np.clip(base(n),0,255).astype('f4'); B=by['intro']['t0']/FPS
+    t=n/FPS; img=np.clip(base(n),0,255).astype('f4'); B=by['h1']['t0']/FPS
     if n<by['h1']['t0']:
         k=clamp(n/6); sc=(5.2*(1-k)**2.4+.90) if n<6 else .90-.05*clamp((n-6)/30); al=1 if n<by['h1']['t0']-2 else .5
         place(img,scratch(),540,420,1+.8*(1-k),(n//3)%2*180,.75*al*clamp((n+2)/5)); place(img,hook(),540,420,sc,0,al)
     if os.path.exists('work/pot.png'):
-        q=n-(by['fun2']['t0']+13); L=by['fun2']['n']-13
+        q=n-POT0; L=30
         if 0<=q<L+9:
             if q<L:
                 u=clamp(q/12); w=max(0,q-12); x=-170+480*u; y=1270-330*math.sin(u*math.pi)-(70*abs(math.sin(w/8*math.pi))*math.exp(-w/10)); sc,ro=1,-25+25*u
@@ -188,12 +196,17 @@ def frame(n):
     for tx,a,b,x,y,sz in BUR:
         if a<=t<b:
             f=(t-a)*FPS; s=back((f+1)/7,2.6); r=2.0*math.sin(t*5); w=btext(tx,sz); e=clamp((99 if b>90 else (b-t)*FPS)/2+.5)
-            place(img,burst(430,3),x+60,y+5,(.8 if '26' in tx else 1)*s*(1+.02*math.sin(t*7)),r*1.6-(1-min(s,1))*60,e); place(img,w,x,y,back((f-1)/6,2.2) if f>1 else 0,-3,e)
+            place(img,burst(430,3),x+60,y+5,(.8 if '26' in tx else .72 if 'Kala' in tx else 1)*s*(1+.02*math.sin(t*7)),r*1.6-(1-min(s,1))*60,e); place(img,w,x,y,back((f-1)/6,2.2) if f>1 else 0,-3,e)
     for tx,a,b,x,y,c in LAB:
         if a<=t<b:
             f=(t-a)*FPS; e=clamp((b-t)*FPS/2+.3)
             if c: curve(img,c,eo(f/8),e); place(img,reveal(label(tx),clamp((f+2)/11)),x,y,1,0,e)
             else: place(img,label(tx,84),x,y,back((f+1)/6,2.4),-3,e)
+    if t>=LOC0:   # location card, one line per spoken phrase
+        f=(t-LOC0)*FPS; place(img,pin(),104,1322-26*abs(math.sin(min(f,14)/14*math.pi)),.72*back((f+1)/6,2.4))
+        for s,w,y in zip(locs(),(3.32,4.38,5.22),(1335,1405,1475)):
+            u=(t-A_(w))*FPS
+            if u>-1: place(img,s,585,y,min(1,850/(s.shape[1]-120))*back((u+2)/6,2),-2)
     for c in CUES:
         if c['t0']-.03<=t<c['t1']+.02:
             nl=len(c['rows']); 
