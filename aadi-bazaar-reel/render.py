@@ -151,6 +151,7 @@ CUES=[
  cue(A_,[[('aaj',2.4),('aawa',2.64)]],3.2),
 ]
 end=lambda id:(by[id]['t0']+by[id]['n'])/FPS
+CAPTIONS=False   # word-by-word captions, off at the client's request
 LOC0=A_(3.0)
 LAB=[ # text, start, end, x, y, curve start/ctrl/end
  ('Andhra|Pradesh',end('v1')+.08,end('st1')-.05,540,1290,None),('Madhya|Pradesh',end('st1')+.08,end('st2')-.05,360,1290,None),('Assam',end('st2')+.08,end('st3')-.05,540,1300,None),
@@ -207,7 +208,7 @@ def frame(n):
         for s,w,y in zip(locs(),(3.32,4.38,5.22),(1335,1405,1475)):
             u=(t-A_(w))*FPS
             if u>-1: place(img,s,585,y,min(1,850/(s.shape[1]-120))*back((u+2)/6,2),-2)
-    for c in CUES:
+    for c in CUES if CAPTIONS else ():
         if c['t0']-.03<=t<c['t1']+.02:
             nl=len(c['rows']); 
             for r,row in enumerate(c['rows']):

@@ -8,7 +8,7 @@ Run `./build.sh MEDIA_DIR SONG.wav FONT_DIR RVM_MODEL.onnx`.
 | --- | --- |
 | `edl.py` | Edit list: which part of which clip, zooms, transitions |
 | `prep.py` | Decodes and colour-matches clips, cuts out the presenter for transitions |
-| `render.py` | Banner, captions, labels, starbursts, transitions |
+| `render.py` | Banner, labels, optional captions (`CAPTIONS`), starbursts, transitions |
 | `audio.py` | Voice clean-up, song with ducking, sound effects |
 | `pot.py` | Bamboo pot sticker |
 | `sheet.py` | Contact sheet of rendered frames, for checking |
